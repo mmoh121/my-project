@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>달곰 | 매일 아침 굽는 동네 빵집</title>
+<style>
+  :root {
+    --bg: #FFF8F0;
+    --text: #3B2F2F;
+    --point: #B5452C;
+    --soft: #F3E6D8;
+    --line: #E6D5C3;
+    --white: #FFFDFA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    word-break: keep-all;
+    padding-bottom: 76px; /* 하단 장바구니 바 공간 */
+  }
+  img { display: block; max-width: 100%; }
+  button { font: inherit; color: inherit; cursor: pointer; border: none; background: none; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+  section { padding: 44px 0 12px; }
+  h2 {
+    font-size: 1.35rem;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  h2::before {
+    content: ""; width: 6px; height: 1.1em; border-radius: 3px; background: var(--point);
+  }
+  h3 { font-size: 1.05rem; color: var(--point); margin: 22px 0 10px; }
+
+  /* 상단 바 */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(255, 248, 240, .94);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .wrap { display: flex; justify-content: space-between; align-items: center; height: 56px; }
+  .logo { font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; }
+  .logo span { color: var(--point); }
+  .nav a { color: var(--text); text-decoration: none; font-size: .92rem; margin-left: 14px; }
+
+  /* 맨 위 */
+  .hero { padding-top: 28px; }
+  .hero h1 { font-size: 2.2rem; line-height: 1.2; letter-spacing: -.03em; }
+  .hero h1 em { font-style: normal; color: var(--point); }
+  .hero p { margin: 8px 0 20px; font-size: 1.1rem; }
+  .photo {
+    width: 100%; border-radius: 18px; overflow: hidden;
+    background: var(--soft);
+    position: relative;
+  }
+  .photo img { width: 100%; height: 100%; object-fit: cover; }
+  .photo .ph {
+    position: absolute; inset: 0;
+    display: none; align-items: center; justify-content: center;
+    color: #8a7563; font-size: .9rem; text-align: center; padding: 10px;
+  }
+  .photo.missing img { display: none; }
+  .photo.missing .ph { display: flex; }
+  .hero .photo { aspect-ratio: 4 / 3; }
+  .btn-main {
+    display: block; width: 100%; margin-top: 18px; padding: 15px;
+    background: var(--point); color: #fff; border-radius: 12px;
+    font-weight: 700; font-size: 1.05rem; text-align: center; text-decoration: none;
+  }
+
+  /* 상품 목록 */
+  .list { display: grid; gap: 12px; }
+  .item {
+    display: flex; gap: 14px; align-items: center;
+    background: var(--white); border: 1px solid var(--line);
+    border-radius: 14px; padding: 12px;
+  }
+  .item .photo { width: 84px; height: 84px; flex-shrink: 0; border-radius: 10px; }
+  .item .photo .ph { font-size: 1.8rem; }
+  .item .info { flex: 1; min-width: 0; }
+  .item .name { font-weight: 700; font-size: 1.05rem; }
+  .item .price { color: var(--point); font-weight: 700; }
+  .btn-add {
+    flex-shrink: 0;
+    background: var(--point); color: #fff;
+    padding: 10px 16px; border-radius: 10px; font-weight: 700;
+    min-height: 44px;
+  }
+  .btn-add:active { transform: scale(.96); }
+
+  /* 장바구니 */
+  .cart {
+    background: var(--white); border: 1px solid var(--line);
+    border-radius: 14px; padding: 6px 16px;
+  }
+  .empty { padding: 26px 0; text-align: center; color: #8a7563; }
+  .row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 0; border-bottom: 1px dashed var(--line);
+  }
+  .row:last-child { border-bottom: none; }
+  .row .name { flex: 1; font-weight: 600; }
+  .row .sub { min-width: 72px; text-align: right; font-weight: 700; }
+  .qty { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 10px; }
+  .qty button { width: 38px; height: 38px; font-size: 1.2rem; font-weight: 700; }
+  .qty span { min-width: 26px; text-align: center; font-weight: 700; }
+  .total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-top: 14px; font-size: 1.1rem; font-weight: 700;
+  }
+  .total strong { font-size: 1.5rem; color: var(--point); }
+  .btn-pay[disabled] { background: #cdbcab; cursor: not-allowed; }
+
+  /* 자주 묻는 질문 */
+  details {
+    background: var(--white); border: 1px solid var(--line);
+    border-radius: 12px; margin-bottom: 10px;
+  }
+  summary {
+    padding: 16px; font-weight: 700; cursor: pointer; list-style: none;
+    display: flex; justify-content: space-between; gap: 10px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--point); font-size: 1.2rem; line-height: 1; }
+  details[open] summary::after { content: "−"; }
+  details p { padding: 0 16px 16px; }
+  .ex { color: var(--point); font-weight: 700; font-size: .85rem; }
+
+  /* 맨 아래 */
+  footer {
+    margin-top: 40px; padding: 28px 0 36px;
+    background: var(--soft); text-align: center; font-size: .9rem;
+  }
+  footer .logo { font-size: 1.1rem; margin-bottom: 6px; }
+
+  /* 하단 장바구니 바 */
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+    background: var(--text); color: #fff;
+    transform: translateY(100%); transition: transform .25s;
+  }
+  .bar.show { transform: translateY(0); }
+  .bar .wrap { display: flex; justify-content: space-between; align-items: center; height: 64px; }
+  .bar a {
+    background: var(--point); color: #fff; text-decoration: none;
+    padding: 10px 18px; border-radius: 10px; font-weight: 700;
+  }
+
+  /* 팝업 */
+  .modal {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(59, 47, 47, .55);
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal.open { display: flex; }
+  .sheet {
+    background: var(--bg); width: 100%; max-width: 520px;
+    border-radius: 20px 20px 0 0; padding: 24px 20px 28px;
+    max-height: 88vh; overflow-y: auto;
+    animation: up .25s ease-out;
+  }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } }
+  .sheet h2 { margin-bottom: 12px; }
+  .sheet ul { list-style: none; border-top: 1px solid var(--line); }
+  .sheet li {
+    display: flex; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+  }
+  .sheet .note { font-size: .88rem; color: #8a7563; margin-top: 12px; }
+  .btns { display: flex; gap: 10px; margin-top: 18px; }
+  .btns button { flex: 1; padding: 14px; border-radius: 12px; font-weight: 700; }
+  .btn-sub { background: var(--soft); }
+  .btns .btn-main { margin-top: 0; }
+  .done { text-align: center; padding: 10px 0; }
+  .done .icon {
+    width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 50%;
+    background: var(--point); color: #fff; font-size: 2.2rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .done h2 { justify-content: center; }
+  .done h2::before { display: none; }
+
+  @media (min-width: 720px) {
+    .hero h1 { font-size: 2.8rem; }
+    .list { grid-template-columns: 1fr 1fr; }
+    .modal { align-items: center; }
+    .sheet { border-radius: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="logo">달곰<span>.</span></div>
+    <nav class="nav">
+      <a href="#menu">메뉴</a>
+      <a href="#cart">장바구니</a>
+      <a href="#faq">질문</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1. 맨 위 -->
+  <section class="hero">
+    <h1>동네 빵집 <em>달곰</em></h1>
+    <p>매일 아침 굽는 동네 빵집</p>
+    <div class="photo">
+      <img src="images/main.jpg" alt="달곰 빵 진열대" onerror="this.parentNode.classList.add('missing')">
+      <div class="ph">진열대 사진 자리 (images/main.jpg)</div>
+    </div>
+    <a class="btn-main" href="#menu">빵 고르러 가기</a>
+  </section>
+
+  <!-- 2. 상품 목록 -->
+  <section id="menu">
+    <h2>오늘의 메뉴</h2>
+    <h3>빵</h3>
+    <div class="list" id="list-bread"></div>
+    <h3>음료</h3>
+    <div class="list" id="list-drink"></div>
+  </section>
+
+  <!-- 3. 장바구니와 주문 -->
+  <section id="cart">
+    <h2>장바구니</h2>
+    <div class="cart" id="cart-box"></div>
+    <div class="total">
+      <span>합계</span>
+      <strong id="total">0원</strong>
+    </div>
+    <button class="btn-main btn-pay" id="btn-pay" disabled>체험 결제</button>
+  </section>
+
+  <!-- 4. 자주 묻는 질문 -->
+  <section id="faq">
+    <h2>자주 묻는 질문</h2>
+    <details>
+      <summary>예약되나요?</summary>
+      <p><span class="ex">[예시]</span> 예약 가능 여부와 방법은 가게에 문의해 주세요.</p>
+    </details>
+    <details>
+      <summary>주차되나요?</summary>
+      <p><span class="ex">[예시]</span> 주차 안내는 준비 중입니다. 방문 전 가게에 확인해 주세요.</p>
+    </details>
+    <details>
+      <summary>남은 빵은 어떻게 보관하나요?</summary>
+      <p><span class="ex">[예시]</span> 당일 드시기 어려운 빵은 밀봉해서 냉동 보관하고, 드시기 전에 데워 드시는 것을 권합니다.</p>
+    </details>
+  </section>
+
+</main>
+
+<!-- 5. 맨 아래 -->
+<footer>
+  <div class="wrap">
+    <div class="logo">달곰<span style="color:var(--point)">.</span></div>
+    <p>이 사이트는 체험용으로 만든 예시입니다.<br>실제 주문이나 결제는 이루어지지 않습니다.</p>
+  </div>
+</footer>
+
+<!-- 하단 장바구니 바 (휴대폰용) -->
+<div class="bar" id="bar">
+  <div class="wrap">
+    <span id="bar-text">0개 · 0원</span>
+    <a href="#cart">장바구니 보기</a>
+  </div>
+</div>
+
+<!-- 주문 확인 / 완료 팝업 -->
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+  const products = [
+    { id: 'salt',  type: 'bread', name: '소금빵',     price: 3200, img: 'images/bread1.jpg', icon: '🥐' },
+    { id: 'wheat', type: 'bread', name: '통밀식빵',   price: 6500, icon: '🍞' },
+    { id: 'redb',  type: 'bread', name: '단팥빵',     price: 2800, icon: '🥯' },
+    { id: 'ame',   type: 'drink', name: '아메리카노', price: 3500, icon: '☕' },
+    { id: 'milk',  type: 'drink', name: '우유',       price: 2500, icon: '🥛' },
+  ];
+  const cart = {}; // { id: 수량 }
+
+  const won = n => n.toLocaleString('ko-KR') + '원';
+  const $ = id => document.getElementById(id);
+
+  // 상품 목록 그리기
+  products.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'item';
+    el.innerHTML = `
+      <div class="photo ${p.img ? '' : 'missing'}">
+        ${p.img ? `<img src="${p.img}" alt="${p.name}" onerror="this.parentNode.classList.add('missing')">` : ''}
+        <div class="ph">${p.icon}</div>
+      </div>
+      <div class="info">
+        <div class="name">${p.name}</div>
+        <div class="price">${won(p.price)}</div>
+      </div>
+      <button class="btn-add" data-id="${p.id}">담기</button>`;
+    $(p.type === 'bread' ? 'list-bread' : 'list-drink').appendChild(el);
+  });
+
+  document.addEventListener('click', e => {
+    const add = e.target.closest('.btn-add');
+    if (add) {
+      const id = add.dataset.id;
+      cart[id] = (cart[id] || 0) + 1;
+      add.textContent = '담았어요';
+      setTimeout(() => add.textContent = '담기', 800);
+      render();
+    }
+    const q = e.target.closest('[data-qty]');
+    if (q) {
+      const id = q.dataset.id;
+      cart[id] += Number(q.dataset.qty);
+      if (cart[id] <= 0) delete cart[id];
+      render();
+    }
+  });
+
+  function items() {
+    return products.filter(p => cart[p.id]).map(p => ({ ...p, qty: cart[p.id], sub: p.price * cart[p.id] }));
+  }
+
+  function render() {
+    const list = items();
+    const total = list.reduce((s, i) => s + i.sub, 0);
+    const count = list.reduce((s, i) => s + i.qty, 0);
+
+    $('cart-box').innerHTML = list.length
+      ? list.map(i => `
+        <div class="row">
+          <div class="name">${i.name}</div>
+          <div class="qty">
+            <button data-qty="-1" data-id="${i.id}" aria-label="${i.name} 하나 빼기">−</button>
+            <span>${i.qty}</span>
+            <button data-qty="1" data-id="${i.id}" aria-label="${i.name} 하나 더하기">+</button>
+          </div>
+          <div class="sub">${won(i.sub)}</div>
+        </div>`).join('')
+      : '<div class="empty">아직 담은 빵이 없어요.<br>위 메뉴에서 \'담기\'를 눌러 주세요.</div>';
+
+    $('total').textContent = won(total);
+    $('btn-pay').disabled = !list.length;
+    $('bar-text').textContent = `${count}개 · ${won(total)}`;
+    $('bar').classList.toggle('show', count > 0);
+  }
+
+  // 체험 결제: 주문 확인 → 완료
+  $('btn-pay').addEventListener('click', () => {
+    const list = items();
+    if (!list.length) return;
+    const total = list.reduce((s, i) => s + i.sub, 0);
+    $('sheet').innerHTML = `
+      <h2>주문 내용 확인</h2>
+      <ul>
+        ${list.map(i => `<li><span>${i.name} × ${i.qty}</span><span>${won(i.sub)}</span></li>`).join('')}
+      </ul>
+      <div class="total"><span>합계</span><strong>${won(total)}</strong></div>
+      <p class="note">체험용 결제입니다. 실제로 돈이 나가지 않아요.</p>
+      <div class="btns">
+        <button class="btn-sub" id="m-cancel">다시 고르기</button>
+        <button class="btn-main" id="m-ok">주문하기</button>
+      </div>`;
+    openModal();
+    $('m-cancel').onclick = closeModal;
+    $('m-ok').onclick = () => {
+      Object.keys(cart).forEach(k => delete cart[k]);
+      render();
+      $('sheet').innerHTML = `
+        <div class="done">
+          <div class="icon">✓</div>
+          <h2>주문이 완료되었어요</h2>
+          <p>달곰을 찾아 주셔서 고맙습니다.</p>
+          <p class="note">체험용 화면이라 실제 주문은 들어가지 않았어요.<br>장바구니는 비워졌습니다.</p>
+          <button class="btn-main" id="m-close">처음으로</button>
+        </div>`;
+      $('m-close').onclick = () => { closeModal(); window.scrollTo({ top: 0 }); };
+    };
+  });
+
+  function openModal() { $('modal').classList.add('open'); document.body.style.overflow = 'hidden'; }
+  function closeModal() { $('modal').classList.remove('open'); document.body.style.overflow = ''; }
+  $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+  render();
+</script>
+</body>
+</html>
