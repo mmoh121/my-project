@@ -94,6 +94,15 @@
     min-height: 44px;
   }
   .btn-add:active { transform: scale(.96); }
+  .btn-like {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 50%; border: 1px solid var(--line);
+    font-size: 1.3rem; line-height: 1; color: var(--point);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform .15s, background .15s;
+  }
+  .btn-like[aria-pressed="true"] { background: #FBE7E1; border-color: var(--point); }
+  .btn-like.pop { transform: scale(1.2); }
 
   /* 장바구니 */
   .cart {
@@ -291,6 +300,11 @@
   ];
   const cart = {}; // { id: 수량 }
 
+  // 좋아요: 이 기기에 저장해서 새로고침해도 유지
+  let likes = {};
+  try { likes = JSON.parse(localStorage.getItem('dalgom-likes')) || {}; } catch (e) {}
+  const saveLikes = () => { try { localStorage.setItem('dalgom-likes', JSON.stringify(likes)); } catch (e) {} };
+
   const won = n => n.toLocaleString('ko-KR') + '원';
   const $ = id => document.getElementById(id);
 
@@ -307,11 +321,24 @@
         <div class="name">${p.name}</div>
         <div class="price">${won(p.price)}</div>
       </div>
+      <button class="btn-like" data-like="${p.id}" aria-pressed="${!!likes[p.id]}" aria-label="${p.name} 좋아요">${likes[p.id] ? '♥' : '♡'}</button>
       <button class="btn-add" data-id="${p.id}">담기</button>`;
     $(p.type === 'bread' ? 'list-bread' : 'list-drink').appendChild(el);
   });
 
   document.addEventListener('click', e => {
+    const like = e.target.closest('.btn-like');
+    if (like) {
+      const id = like.dataset.like;
+      likes[id] = !likes[id];
+      if (!likes[id]) delete likes[id];
+      saveLikes();
+      like.setAttribute('aria-pressed', !!likes[id]);
+      like.textContent = likes[id] ? '♥' : '♡';
+      like.classList.add('pop');
+      setTimeout(() => like.classList.remove('pop'), 150);
+      return;
+    }
     const add = e.target.closest('.btn-add');
     if (add) {
       const id = add.dataset.id;
